@@ -1,0 +1,14 @@
+{
+  "name": "Душа и Тело — Гулфайрус",
+  "short_name": "Душа и Тело",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100E2E",
+  "theme_color": "#100E2E",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

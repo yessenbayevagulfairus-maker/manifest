@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Душа и Тело">
+<meta name="theme-color" content="#100E2E">
+<title>Душа и Тело — Гулфайрус</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f0e8;
+  --surface: #fdfaf4;
+  --surface2: #ede8dc;
+  --border: #ddd5c0;
+  --text: #2c2820;
+  --muted: #8a7d68;
+  --sage: #6b8f71;
+  --sage2: #92b898;
+  --terra: #a0624a;
+  --sky: #6a90a8;
+  --gold: #b89040;
+  --lavender: #8878a0;
+  --peach: #d08060;
+  --r: 20px;
+  --shadow: 0 2px 20px rgba(80,60,30,0.07);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Jost', sans-serif; overflow: hidden; }
+
+/* MORNING SPLASH */
+#morning {
+  position: fixed; inset: 0; z-index: 99;
+  background: linear-gradient(160deg, #f0ece0 0%, #e8e0d0 50%, #ece8e0 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 28px; text-align: center;
+}
+#morning.hidden { display: none; }
+.morning-leaf { font-size: 2.5rem; margin-bottom: 16px; animation: sway 4s ease-in-out infinite; }
+@keyframes sway { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+.morning-greeting { font-family: 'Lora', serif; font-size: 1.2rem; color: var(--muted); font-style: italic; margin-bottom: 6px; }
+.morning-date-str { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 32px; }
+.morning-affirmation { font-family: 'Lora', serif; font-size: 1.55rem; font-style: italic; color: var(--text); line-height: 1.55; margin-bottom: 24px; max-width: 300px; }
+.morning-insight { font-size: 0.82rem; color: var(--muted); line-height: 1.7; max-width: 280px; margin-bottom: 36px; }
+.morning-chakra-row { display: flex; gap: 8px; margin-bottom: 32px; }
+.m-chakra { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: white; font-weight: 600; }
+.btn-start { background: var(--sage); color: white; border: none; border-radius: 40px; padding: 14px 36px; font-size: 0.85rem; font-family: 'Jost', sans-serif; font-weight: 500; cursor: pointer; letter-spacing: 0.06em; }
+
+/* HEADER */
+header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 50px 20px 0; box-shadow: var(--shadow);
+}
+.hdr-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.hdr-title { font-family: 'Lora', serif; font-size: 1.4rem; color: var(--text); }
+.hdr-date { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+.btn-morning { background: transparent; border: 1px solid var(--border); color: var(--sage); padding: 6px 14px; border-radius: 20px; font-size: 0.72rem; cursor: pointer; font-family: 'Jost', sans-serif; }
+
+/* SCORE PILLS */
+.score-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.score-pill { flex: 1; background: var(--surface2); border-radius: 14px; padding: 8px 6px; text-align: center; border: 1px solid var(--border); }
+.sp-val { font-size: 1.1rem; font-weight: 600; color: var(--sage); }
+.sp-lbl { font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1px; }
+
+/* TABS */
+.tabs { display: flex; gap: 2px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex-shrink: 0; padding: 10px 12px; font-size: 0.75rem; font-family: 'Jost', sans-serif; border: none; background: transparent; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+.tab.active { color: var(--sage); border-bottom-color: var(--sage); font-weight: 500; }
+
+/* CONTENT */
+#content { height: calc(100vh - 200px); overflow-y: auto; padding: 14px 16px 90px; scrollbar-width: none; }
+#content::-webkit-scrollbar { display: none; }
+.section { display: none; }
+.section.active { display: block; animation: rise 0.3s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* CARD */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.card-title { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 12px; }
+
+/* AFFIRMATION */
+.aff-box {
+  background: linear-gradient(135deg, #f0ece0, #e8e4d8);
+  border: 1px solid var(--border); border-radius: var(--r); padding: 20px;
+  text-align: center; margin-bottom: 12px; position: relative; overflow: hidden;
+}
+.aff-box::before { content: '"'; position: absolute; top: -10px; left: 12px; font-family: 'Lora', serif; font-size: 5rem; color: rgba(107,143,113,0.12); line-height: 1; }
+.aff-text { font-family: 'Lora', serif; font-size: 1.2rem; font-style: italic; color: var(--text); line-height: 1.6; position: relative; z-index: 1; }
+.aff-sub { font-size: 0.65rem; color: var(--muted); margin-top: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+.btn-next { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 16px; border-radius: 20px; font-size: 0.72rem; cursor: pointer; margin-top: 10px; font-family: 'Jost', sans-serif; }
+
+/* MOOD */
+.mood-grid { display: flex; gap: 8px; justify-content: space-between; }
+.mood-btn { flex: 1; aspect-ratio: 1; border-radius: 14px; background: var(--surface2); border: 2px solid transparent; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
+.mood-btn.sel { border-color: var(--sage); background: rgba(107,143,113,0.12); transform: scale(1.05); }
+
+/* HABITS */
+.habit-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.habit-row:last-child { border-bottom: none; }
+.hcheck { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: all 0.2s; }
+.hcheck.on { background: var(--sage); border-color: var(--sage); }
+.hcheck.on::after { content: '✓'; color: white; font-size: 0.72rem; font-weight: 700; }
+.h-icon { font-size: 1.1rem; }
+.h-info { flex: 1; }
+.h-name { font-size: 0.85rem; font-weight: 500; }
+.h-sub { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+.h-streak { text-align: right; }
+.streak-n { font-size: 1rem; font-weight: 600; color: var(--gold); display: block; }
+.streak-l { font-size: 0.6rem; color: var(--muted); }
+
+/* ENERGY SLIDER */
+.slider-wrap { margin: 8px 0; }
+.slider-head { display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 6px; }
+.slider-head .sl { color: var(--text); font-weight: 500; }
+.slider-head .sr { color: var(--sage); font-weight: 600; }
+input[type=range] { width: 100%; accent-color: var(--sage); cursor: pointer; height: 4px; }
+
+/* BODY STATS */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.stat-card { background: var(--surface2); border-radius: 14px; padding: 10px; text-align: center; border: 1px solid var(--border); }
+.stat-val { font-size: 1.1rem; font-weight: 600; color: var(--sage); }
+.stat-lbl { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+
+/* CYCLE */
+.cycle-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.cyc-btn { padding: 7px 14px; border-radius: 20px; font-size: 0.75rem; background: var(--surface2); border: 1.5px solid var(--border); cursor: pointer; font-family: 'Jost', sans-serif; color: var(--text); transition: all 0.15s; }
+.cyc-btn.sel { background: var(--sage); border-color: var(--sage); color: white; }
+.cycle-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin-top: 8px; background: var(--surface2); border-radius: 12px; padding: 10px 12px; }
+
+/* CHAKRAS */
+.chakra-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 4px 0; }
+.ch-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.ch-circle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; color: white; transition: transform 0.2s; border: 2px solid transparent; }
+.ch-circle:active { transform: scale(1.15); }
+.ch-lbl { font-size: 0.56rem; color: var(--muted); text-align: center; max-width: 40px; }
+.ch-info { background: linear-gradient(135deg,rgba(107,143,113,0.08),rgba(184,144,64,0.06)); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 10px; font-size: 0.82rem; line-height: 1.7; color: var(--text); min-height: 60px; }
+
+/* JOURNAL */
+textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 14px; padding: 12px; font-size: 0.85rem; font-family: 'Jost', sans-serif; resize: none; line-height: 1.65; }
+textarea:focus { outline: none; border-color: var(--sage); }
+.tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.jtag { padding: 5px 12px; border-radius: 20px; font-size: 0.72rem; background: var(--surface2); border: 1px solid var(--border); cursor: pointer; font-family: 'Jost', sans-serif; color: var(--text); transition: all 0.15s; }
+.jtag.on { background: var(--sage); border-color: var(--sage); color: white; }
+.btn-save { width: 100%; background: var(--sage); color: white; border: none; border-radius: 14px; padding: 12px; font-size: 0.85rem; font-weight: 500; cursor: pointer; font-family: 'Jost', sans-serif; margin-top: 6px; }
+.entry { background: var(--surface2); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; border-left: 3px solid var(--sage); }
+.entry-date { font-size: 0.68rem; color: var(--muted); margin-bottom: 5px; }
+.entry-text { font-size: 0.84rem; line-height: 1.6; }
+.entry-tags { font-size: 0.68rem; color: var(--sage); margin-top: 5px; }
+
+/* REFLECTION */
+.refl-q { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; line-height: 1.6; color: var(--text); }
+.refl-q:last-child { border-bottom: none; }
+.refl-q::before { content: '✦ '; color: var(--sage); }
+
+/* NUMEROLOGY */
+.num-box { background: linear-gradient(135deg, rgba(107,143,113,0.08), rgba(136,120,160,0.06)); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
+.num-big { font-family: 'Lora', serif; font-size: 3rem; font-weight: 500; color: var(--sage); line-height: 1; }
+.num-name { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+.num-desc { font-size: 0.82rem; color: var(--text); line-height: 1.65; margin-top: 10px; }
+
+/* NAV */
+nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: flex; padding: 8px 0 20px; box-shadow: 0 -4px 20px rgba(80,60,30,0.06); }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
+.ni-icon { font-size: 1.25rem; }
+.ni-lbl { font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.nav-item.active .ni-lbl { color: var(--sage); }
+</style>
+</head>
+<body>
+
+<!-- MORNING -->
+<div id="morning">
+  <div class="morning-leaf">🌿</div>
+  <div class="morning-greeting">Доброе утро,</div>
+  <div style="font-family:'Lora',serif;font-size:1.6rem;color:var(--text);margin-bottom:4px">Гулфайрус</div>
+  <div class="morning-date-str" id="m-date"></div>
+  <div class="morning-affirmation" id="m-aff"></div>
+  <div class="morning-chakra-row" id="m-chakras"></div>
+  <div class="morning-insight" id="m-insight"></div>
+  <button class="btn-start" onclick="closeMorning()">Начать день</button>
+</div>
+
+<!-- APP -->
+<header>
+  <div class="hdr-row">
+    <div>
+      <div class="hdr-title">Душа и Тело</div>
+      <div class="hdr-date" id="hdr-date"></div>
+    </div>
+    <button class="btn-morning" onclick="openMorning()">🌿 Послание</button>
+  </div>
+  <div class="score-row">
+    <div class="score-pill"><div class="sp-val" id="sc-body">0/7</div><div class="sp-lbl">Тело</div></div>
+    <div class="score-pill"><div class="sp-val" id="sc-soul">0/5</div><div class="sp-lbl">Душа</div></div>
+    <div class="score-pill"><div class="sp-val" id="sc-mood">—</div><div class="sp-lbl">Настрой</div></div>
+    <div class="score-pill"><div class="sp-val" id="sc-streak">0🔥</div><div class="sp-lbl">Серия</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="sw('today',this)">Сегодня</button>
+    <button class="tab" onclick="sw('body',this)">🌿 Тело</button>
+    <button class="tab" onclick="sw('soul',this)">✨ Душа</button>
+    <button class="tab" onclick="sw('journal',this)">📓 Дневник</button>
+    <button class="tab" onclick="sw('tasks',this)">📋 Задачи</button>
+    <button class="tab" onclick="sw('wisdom',this)">🔮 Мудрость</button>
+  </div>
+</header>
+
+<div id="content">
+
+  <!-- TODAY -->
+  <div class="section active" id="sec-today">
+    <div class="aff-box">
+      <div class="aff-text" id="today-aff"></div>
+      <div class="aff-sub">аффирмация дня · вибрация 8</div>
+      <br><button class="btn-next" onclick="nextAff()">другая аффирмация ↻</button>
+    </div>
+    <div class="card">
+      <div class="card-title">😊 Настроение</div>
+      <div class="mood-grid">
+        <button class="mood-btn" onclick="setMood(1,this)">😔</button>
+        <button class="mood-btn" onclick="setMood(2,this)">😐</button>
+        <button class="mood-btn" onclick="setMood(3,this)">🙂</button>
+        <button class="mood-btn" onclick="setMood(4,this)">😊</button>
+        <button class="mood-btn" onclick="setMood(5,this)">🌟</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚡ Энергия и сон</div>
+      <div class="slider-wrap">
+        <div class="slider-head"><span class="sl">Уровень энергии</span><span class="sr" id="en-val">5</span></div>
+        <input type="range" min="1" max="10" value="5" oninput="S.energy=this.value;document.getElementById('en-val').textContent=this.value;save()">
+      </div>
+      <div class="slider-wrap" style="margin-top:8px">
+        <div class="slider-head"><span class="sl">Часов сна</span><span class="sr" id="sl-val">7</span></div>
+        <input type="range" min="4" max="10" value="7" oninput="S.sleep=this.value;document.getElementById('sl-val').textContent=this.value;save()">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">✅ Чеклист дня</div>
+      <div id="today-habits"></div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="section" id="sec-body">
+    <div class="card">
+      <div class="card-title">🏃 Привычки тела</div>
+      <div id="body-habits"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Показатели</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="st-steps">—</div><div class="stat-lbl">Шаги</div></div>
+        <div class="stat-card"><div class="stat-val" id="st-water">—</div><div class="stat-lbl">Вода (л)</div></div>
+        <div class="stat-card"><div class="stat-val" id="st-weight">—</div><div class="stat-lbl">Вес (кг)</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input class="inp-s" type="number" id="inp-steps" placeholder="Шаги" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:0.8rem;font-family:'Jost',sans-serif;color:var(--text)">
+        <input class="inp-s" type="number" id="inp-water" placeholder="Вода" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:0.8rem;font-family:'Jost',sans-serif;color:var(--text)">
+        <input class="inp-s" type="number" id="inp-weight" placeholder="Вес" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:0.8rem;font-family:'Jost',sans-serif;color:var(--text)">
+        <button onclick="saveStats()" style="background:var(--sage);color:white;border:none;border-radius:12px;padding:9px 14px;font-size:0.82rem;cursor:pointer">✓</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌸 Женский цикл</div>
+      <div class="cycle-chips" id="cycle-chips"></div>
+      <div class="cycle-desc" id="cycle-desc">Выбери фазу — узнай что полезно именно сейчас</div>
+    </div>
+  </div>
+
+  <!-- SOUL -->
+  <div class="section" id="sec-soul">
+    <div class="card">
+      <div class="card-title">🧘 Духовные практики</div>
+      <div id="soul-habits"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌈 Чакры — нажми чтобы узнать практику</div>
+      <div class="chakra-row" id="chakra-row"></div>
+      <div class="ch-info" id="ch-info">Нажми на чакру — получишь практику специально для тебя, Гулфайрус</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🙏 Благодарности дня</div>
+      <textarea id="gratitude-inp" placeholder="За что я благодарна сегодня..." rows="3"></textarea>
+      <button class="btn-save" onclick="saveGratitude()">Сохранить</button>
+      <div id="gratitude-list" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div class="section" id="sec-journal">
+    <div class="card">
+      <div class="card-title">✍️ Запись дня</div>
+      <textarea id="journal-inp" placeholder="Что важно сегодня? Что чувствую? О чём думаю?..." rows="5"></textarea>
+      <div class="tag-row" id="tag-row"></div>
+      <button class="btn-save" onclick="saveJournal()">Сохранить</button>
+    </div>
+    <div class="card">
+      <div class="card-title">💭 Вопросы для рефлексии</div>
+      <div id="refl-questions"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📖 Мои записи</div>
+      <div id="journal-list"></div>
+    </div>
+  </div>
+
+  <!-- WISDOM -->
+  <!-- TASKS / EISENHOWER MATRIX -->
+  <div class="section" id="sec-tasks">
+
+    <div style="background:linear-gradient(135deg,rgba(107,143,113,0.1),rgba(136,120,160,0.08));border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px">
+      <div style="font-size:0.75rem;font-weight:500;color:var(--text);margin-bottom:4px">📋 Матрица Эйзенхауэра</div>
+      <div style="font-size:0.75rem;color:var(--muted);line-height:1.6">Распредели задачи по 4 квадрантам. Квадрант 2 — самый важный: именно здесь живёт твой рост, здоровье и стратегия.</div>
+    </div>
+
+    <!-- ADD TASK -->
+    <div class="card">
+      <div class="card-title">➕ Новая задача</div>
+      <textarea id="task-inp" placeholder="Опиши задачу..." rows="2" style="min-height:60px"></textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="quad-select">
+        <button class="cyc-btn sel" onclick="selQuad(1,this)" id="qb1">🔴 Q1 Срочно+Важно</button>
+        <button class="cyc-btn" onclick="selQuad(2,this)" id="qb2">🟢 Q2 Важно</button>
+        <button class="cyc-btn" onclick="selQuad(3,this)" id="qb3">🟡 Q3 Срочно</button>
+        <button class="cyc-btn" onclick="selQuad(4,this)" id="qb4">⚪ Q4 Отложить</button>
+      </div>
+      <button class="btn-save" onclick="addTask()" style="margin-top:8px">Добавить</button>
+    </div>
+
+    <!-- MATRIX GRID -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+
+      <!-- Q1 -->
+      <div style="background:var(--surface);border:1.5px solid rgba(204,51,51,0.3);border-radius:var(--r);padding:12px">
+        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:#cc3333;margin-bottom:2px;font-weight:600">Q1 · Делай сейчас</div>
+        <div style="font-size:0.68rem;color:var(--muted);margin-bottom:8px">Важное + Срочное</div>
+        <div id="q1-list"></div>
+      </div>
+
+      <!-- Q2 -->
+      <div style="background:var(--surface);border:1.5px solid rgba(68,170,85,0.35);border-radius:var(--r);padding:12px">
+        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:#44aa55;margin-bottom:2px;font-weight:600">Q2 · Планируй ✦</div>
+        <div style="font-size:0.68rem;color:var(--muted);margin-bottom:8px">Важное + Несрочное</div>
+        <div id="q2-list"></div>
+      </div>
+
+      <!-- Q3 -->
+      <div style="background:var(--surface);border:1.5px solid rgba(204,170,0,0.3);border-radius:var(--r);padding:12px">
+        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:#bb9900;margin-bottom:2px;font-weight:600">Q3 · Делегируй</div>
+        <div style="font-size:0.68rem;color:var(--muted);margin-bottom:8px">Срочное + Неважное</div>
+        <div id="q3-list"></div>
+      </div>
+
+      <!-- Q4 -->
+      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:12px">
+        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:2px;font-weight:600">Q4 · Удали</div>
+        <div style="font-size:0.68rem;color:var(--muted);margin-bottom:8px">Несрочное + Неважное</div>
+        <div id="q4-list"></div>
+      </div>
+
+    </div>
+
+    <!-- Q2 INSIGHT -->
+    <div style="margin-top:12px;background:linear-gradient(135deg,rgba(68,170,85,0.08),rgba(107,143,113,0.06));border:1px solid rgba(68,170,85,0.2);border-radius:var(--r);padding:14px">
+      <div style="font-size:0.78rem;font-weight:500;color:#44aa55;margin-bottom:4px">✦ Правило восьмёрки</div>
+      <div style="font-size:0.78rem;color:var(--muted);line-height:1.65">Большинство людей живут в Q1 и Q3 — реагируют на срочное. Твоя сила как <strong style="color:var(--text)">числа 8</strong> — инвестировать время в Q2: стратегию, здоровье, развитие, отношения с сыном. Срочное всегда найдёт тебя само.</div>
+    </div>
+
+  </div>
+
+  <div class="section" id="sec-wisdom">
+    <div class="num-box">
+      <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Число жизненного пути</div>
+      <div class="num-big">8</div>
+      <div class="num-name">Сила · Изобилие · Мастерство</div>
+      <div class="num-desc">Ты рождена строить, управлять и достигать. Восьмёрка — это число финансовой силы и справедливости. Твоя работа здесь — научиться принимать столько же, сколько отдаёшь.</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-title">🌙 Нумерология дня</div>
+      <div id="num-day"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">♒ Водолей + Козерог</div>
+      <div style="font-size:0.82rem;line-height:1.7;color:var(--muted)">Ты на границе Козерога и Водолея — земная практичность встречается с воздушным видением. Умеешь строить системы <em>и</em> мыслить нестандартно. Твой переезд в Катар — это буквально программа числа судьбы 5: свобода, перемены, новые горизонты.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">✦ Аффирмации — всё</div>
+      <div id="all-affs"></div>
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <div class="nav-item active" onclick="sw('today',null,this)"><div class="ni-icon">☀️</div><div class="ni-lbl">Сегодня</div></div>
+  <div class="nav-item" onclick="sw('body',null,this)"><div class="ni-icon">🌿</div><div class="ni-lbl">Тело</div></div>
+  <div class="nav-item" onclick="sw('soul',null,this)"><div class="ni-icon">✨</div><div class="ni-lbl">Душа</div></div>
+  <div class="nav-item" onclick="sw('tasks',null,this)"><div class="ni-icon">📋</div><div class="ni-lbl">Задачи</div></div>
+  <div class="nav-item" onclick="sw('journal',null,this)"><div class="ni-icon">📓</div><div class="ni-lbl">Дневник</div></div>
+  <div class="nav-item" onclick="sw('wisdom',null,this)"><div class="ni-icon">🔮</div><div class="ni-lbl">Мудрость</div></div>
+</nav>
+
+<script>
+let S = JSON.parse(localStorage.getItem('soul_state')||'{}');
+if(!S.habits) S.habits=[0,0,0,0,0,0,0];
+if(!S.soulH) S.soulH=[0,0,0,0,0];
+if(!S.streaks) S.streaks=[0,0,0,0,0,0,0];
+if(!S.afIdx) S.afIdx=0;
+if(!S.mood) S.mood=0;
+if(!S.energy) S.energy=5;
+if(!S.sleep) S.sleep=7;
+if(!S.journal) S.journal=[];
+if(!S.gratitude) S.gratitude=[];
+if(!S.tags) S.tags=[];
+if(!S.cycle) S.cycle='';
+if(!S.lastDate) S.lastDate='';
+if(!S.totalStreak) S.totalStreak=0;
+const save=()=>localStorage.setItem('soul_state',JSON.stringify(S));
+
+const AFFS=[
+  'Моя сила растёт вместе с моей мудростью',
+  'Я заслуживаю изобилия во всех сферах жизни',
+  'Каждый день я создаю жизнь своей мечты',
+  'Моя любовь к сыну — моя самая большая сила',
+  'Я мощный врач и мощная женщина одновременно',
+  'Деньги текут ко мне легко и с благодарностью',
+  'Мой переезд — это расцвет, а не потеря',
+  'Я создаю стабильность для себя и сына',
+  'Моё тело — священный сосуд, я забочусь о нём',
+  'Я доверяю своей интуиции — она всегда права',
+  'Каждое препятствие — это урок, не приговор',
+  'Я достойна отдыха так же как и работы',
+  'Мой разум острый, моё сердце открытое',
+  'Я строю наследие для своего сына',
+  'Благодарность открывает новые двери',
+  'Я нахожусь именно там, где должна быть',
+  'Сегодня я лучше чем вчера',
+  'Тишина — это тоже сила',
+];
+
+const INSIGHTS=[
+  'Восьмёрка активна — отличный день для решений и стратегических шагов.',
+  'Твой внутренний голос (число 7) говорит: сделай паузу перед действием.',
+  'Водолей любит нестандартные решения — позволь себе мыслить иначе.',
+  'Манипура просит внимания. Дыхание огня — 10 циклов после бега.',
+  'День анализа и планирования. Запиши три самых важных дела.',
+  'Анахата говорит: напиши сыну что-то тёплое сегодня.',
+  'Пятёрка судьбы любит перемены — попробуй что-то новое в Дохе.',
+  'День силы. MD PhD, мама, новая жизнь — это требует уважения к себе.',
+];
+
+const HABITS_BODY=[
+  {e:'🫁',n:'Дыхательные практики',s:'10 мин · 05:00'},
+  {e:'🏃',n:'Бег трусцой',s:'40–50 мин · набережная'},
+  {e:'💪',n:'Фитнес',s:'60 мин · бесплатно в резиденции'},
+  {e:'💧',n:'Вода 2–2.5 л',s:'важно при жаре в Дохе'},
+  {e:'🥗',n:'Здоровое питание',s:'без сахара и фастфуда'},
+  {e:'📱',n:'Звонок сыну',s:'ежедневно · 20:00'},
+  {e:'📴',n:'Без экрана за час до сна',s:'22:00 — убрать телефон'},
+];
+const HABITS_SOUL=[
+  {e:'🧘',n:'Медитация или тишина',s:'10 мин · без мыслей'},
+  {e:'🙏',n:'Три благодарности',s:'записать вечером'},
+  {e:'📚',n:'Чтение · не соцсети',s:'20 мин · развитие'},
+  {e:'💌',n:'Письмо себе',s:'что я сделала хорошо сегодня'},
+  {e:'🌬',n:'Осознанное дыхание',s:'в течение дня · 3 паузы'},
+];
+
+const CHAKRAS=[
+  {c:'#e53935',n:'Муладхара',l:'Корень',t:'Стабильность и безопасность. Новый дом в Дохе — работай с этой чакрой. Практика: ходи босиком по траве или земле, заземляйся. Визуализируй красный свет в основании позвоночника.'},
+  {c:'#f57c00',n:'Свадхистхана',l:'Крестец',t:'Творчество, удовольствие, женская сила и сексуальность. Практика: танец под любимую музыку, купание, творческое письмо. Позволь себе наслаждаться.'},
+  {c:'#f9c02a',n:'Манипура',l:'Солнечная',t:'Твоя сильнейшая чакра — воля, достижения, уверенность. MD PhD — это она. Осторожно: перегруз даёт тревогу и контроль. Практика: дыхание Капалабхати — 30 быстрых выдохов.'},
+  {c:'#43a047',n:'Анахата',l:'Сердце',t:'Сейчас требует особого внимания — разлука с сыном, новая среда. Практика: положи руку на сердце, скажи вслух "Я люблю тебя" — себе. Каждый день.'},
+  {c:'#1e88e5',n:'Вишудха',l:'Горло',t:'Самовыражение и границы. Паттерн: иногда говоришь "да" когда хочется "нет". Практика: пой в душе, скажи одно "нет" сегодня которое давно откладывала.'},
+  {c:'#5e35b1',n:'Аджна',l:'Третий глаз',t:'Интуиция и видение. MD PhD + интуиция = суперсила. Записывай сны — они говорят важное. Практика: медитация с закрытыми глазами 10 мин, фокус между бровей.'},
+  {c:'#8e24aa',n:'Сахасрара',l:'Корона',t:'Единство и высший смысл. Практика: 10 минут полного молчания. Смотри на небо или звёзды Дохи. Позволь себе не думать ни о чём.'},
+];
+
+const CYCLE_INFO={
+  'Менструальная':'🔴 Время отдыха и внутреннего обращения. Снизь нагрузку, больше сна. Избегай интенсивных тренировок. Тело обновляется — уважай этот процесс.',
+  'Фолликулярная':'🌱 Энергия растёт! Отличное время для новых начинаний, планирования, интенсивных тренировок. Твой мозг в пике — принимай важные решения.',
+  'Овуляция':'⭐ Пик энергии, коммуникации, обаяния. Лучшее время для важных разговоров, презентаций, социальных контактов. Наслаждайся этим временем.',
+  'Лютеиновая':'🌙 Энергия начинает снижаться. Хорошо для завершения дел, детальной работы. Больше заботы о себе, меньше стресса. Слушай тело.',
+};
+
+const REFL_Q=[
+  'Что сегодня наполнило меня энергией?',
+  'Где я позволила другим забрать мою силу?',
+  'Что я сделала для сына — прямо или косвенно?',
+  'Какой урок принёс этот день?',
+  'За что я благодарна именно сегодня?',
+  'Что моё тело пытается мне сказать?',
+  'Что я откладываю, и почему?',
+  'Как я позаботилась о себе сегодня?',
+];
+
+const TAGS=['🙏 благодарность','💡 инсайт','💪 вызов','👦 о сыне','🌿 природа','🌟 мечта','😔 сложно','💰 деньги'];
+
+function todayKey(){return new Date().toISOString().split('T')[0];}
+function fmtDate(ts){return new Date(ts).toLocaleDateString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+
+// Check new day
+const today = todayKey();
+if(S.lastDate!==today){
+  if(S.habits.some(h=>h)) S.totalStreak=(S.totalStreak||0)+1;
+  S.habits=[0,0,0,0,0,0,0];
+  S.soulH=[0,0,0,0,0];
+  S.mood=0; S.tags=[];
+  S.lastDate=today; save();
+}
+
+function openMorning(){
+  document.getElementById('m-date').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('m-aff').textContent='"'+AFFS[S.afIdx%AFFS.length]+'"';
+  document.getElementById('m-insight').textContent=INSIGHTS[new Date().getDay()%INSIGHTS.length];
+  const ch=CHAKRAS.map(c=>`<div class="m-chakra" style="background:${c.c}">${c.l[0]}</div>`).join('');
+  document.getElementById('m-chakras').innerHTML=ch;
+  document.getElementById('morning').classList.remove('hidden');
+}
+function closeMorning(){document.getElementById('morning').classList.add('hidden');}
+
+// Auto-show morning 5-8am
+const h=new Date().getHours();
+if(h>=5&&h<8&&S.lastDate!==S.morningShown){openMorning();S.morningShown=today;save();}
+else document.getElementById('morning').classList.add('hidden');
+
+function sw(name,tabBtn,navItem){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  if(tabBtn)tabBtn.classList.add('active');
+  if(navItem){navItem.classList.add('active');const m={today:0,body:1,soul:2,journal:3,tasks:4,wisdom:5};document.querySelectorAll('.tab')[m[name]]?.classList.add('active');}
+}
+
+function renderHabits(){
+  const all=[...HABITS_BODY,...HABITS_SOUL];
+  // Today combined
+  document.getElementById('today-habits').innerHTML=all.map((h,i)=>{
+    const arr=i<7?S.habits:S.soulH;
+    const idx=i<7?i:i-7;
+    return`<div class="habit-row"><div class="hcheck${arr[idx]?' on':''}" onclick="toggleH(${i},this)"></div><div class="h-icon">${h.e}</div><div class="h-info"><div class="h-name">${h.n}</div><div class="h-sub">${h.s}</div></div><div class="h-streak"><span class="streak-n">${i<7?(S.streaks[i]||0):''}</span>${i<7?'<span class="streak-l">дней</span>':''}</div></div>`;}).join('');
+  // Body
+  document.getElementById('body-habits').innerHTML=HABITS_BODY.map((h,i)=>`
+    <div class="habit-row"><div class="hcheck${S.habits[i]?' on':''}" onclick="toggleHB(${i},this)"></div><div class="h-icon">${h.e}</div><div class="h-info"><div class="h-name">${h.n}</div><div class="h-sub">${h.s}</div></div><div class="h-streak"><span class="streak-n">${S.streaks[i]||0}</span><span class="streak-l">дней</span></div></div>`).join('');
+  // Soul
+  document.getElementById('soul-habits').innerHTML=HABITS_SOUL.map((h,i)=>`
+    <div class="habit-row"><div class="hcheck${S.soulH[i]?' on':''}" onclick="toggleHS(${i},this)"></div><div class="h-icon">${h.e}</div><div class="h-info"><div class="h-name">${h.n}</div><div class="h-sub">${h.s}</div></div></div>`).join('');
+  updateScores();
+}
+
+function toggleH(i,el){
+  if(i<7){S.habits[i]=S.habits[i]?0:1;if(S.habits[i])S.streaks[i]=(S.streaks[i]||0)+1;}
+  else{const j=i-7;S.soulH[j]=S.soulH[j]?0:1;}
+  save();renderHabits();
+}
+function toggleHB(i,el){S.habits[i]=S.habits[i]?0:1;if(S.habits[i])S.streaks[i]=(S.streaks[i]||0)+1;save();renderHabits();}
+function toggleHS(i,el){S.soulH[i]=S.soulH[i]?0:1;save();renderHabits();}
+
+function updateScores(){
+  document.getElementById('sc-body').textContent=S.habits.filter(Boolean).length+'/7';
+  document.getElementById('sc-soul').textContent=S.soulH.filter(Boolean).length+'/5';
+  const moods=['—','😔','😐','🙂','😊','🌟'];
+  document.getElementById('sc-mood').textContent=moods[S.mood]||'—';
+  document.getElementById('sc-streak').textContent=(S.totalStreak||0)+'🔥';
+}
+
+function setMood(v,el){S.mood=v;save();document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');updateScores();}
+
+function nextAff(){S.afIdx=(S.afIdx+1)%AFFS.length;save();document.getElementById('today-aff').textContent='"'+AFFS[S.afIdx]+'"';}
+
+function saveStats(){
+  const steps=document.getElementById('inp-steps').value;
+  const water=document.getElementById('inp-water').value;
+  const weight=document.getElementById('inp-weight').value;
+  if(steps)document.getElementById('st-steps').textContent=parseInt(steps).toLocaleString('ru');
+  if(water)document.getElementById('st-water').textContent=parseFloat(water).toFixed(1);
+  if(weight)document.getElementById('st-weight').textContent=parseFloat(weight).toFixed(1);
+}
+
+// Cycle
+document.getElementById('cycle-chips').innerHTML=Object.keys(CYCLE_INFO).map(k=>`<button class="cyc-btn${S.cycle===k?' sel':''}" onclick="setCycle('${k}',this)">${k}</button>`).join('');
+function setCycle(k,el){S.cycle=k;save();document.querySelectorAll('.cyc-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');document.getElementById('cycle-desc').textContent=CYCLE_INFO[k];}
+
+// Chakras
+document.getElementById('chakra-row').innerHTML=CHAKRAS.map(c=>`<div class="ch-item"><div class="ch-circle" style="background:${c.c}" onclick="showChakra('${c.t}')">${c.l[0]}</div><div class="ch-lbl">${c.l}</div></div>`).join('');
+function showChakra(t){document.getElementById('ch-info').textContent=t;}
+
+// Gratitude
+function saveGratitude(){const t=document.getElementById('gratitude-inp').value.trim();if(!t)return;S.gratitude.unshift({t,ts:Date.now()});document.getElementById('gratitude-inp').value='';save();renderGratitude();}
+function renderGratitude(){document.getElementById('gratitude-list').innerHTML=S.gratitude.slice(0,5).map(g=>`<div class="entry"><div class="entry-date">${fmtDate(g.ts)}</div><div class="entry-text">🙏 ${g.t}</div></div>`).join('');}
+
+// Journal
+document.getElementById('tag-row').innerHTML=TAGS.map(t=>`<button class="jtag${S.tags.includes(t)?' on':''}" onclick="toggleTag('${t}',this)">${t}</button>`).join('');
+function toggleTag(t,el){if(S.tags.includes(t))S.tags=S.tags.filter(x=>x!==t);else S.tags.push(t);el.classList.toggle('on');save();}
+function saveJournal(){const t=document.getElementById('journal-inp').value.trim();if(!t)return;S.journal.unshift({t,ts:Date.now(),tags:[...S.tags],mood:S.mood});document.getElementById('journal-inp').value='';S.tags=[];save();renderJournal();document.querySelectorAll('.jtag').forEach(b=>b.classList.remove('on'));}
+function renderJournal(){const el=document.getElementById('journal-list');if(!S.journal.length){el.innerHTML='<div style="text-align:center;color:var(--muted);font-size:0.8rem;padding:16px">Здесь будут твои мысли</div>';return;}const moods=['','😔','😐','🙂','😊','🌟'];el.innerHTML=S.journal.slice(0,8).map(e=>`<div class="entry"><div class="entry-date">${fmtDate(e.ts)}</div><div class="entry-text">${e.t}</div>${e.tags?.length?`<div class="entry-tags">${e.tags.join(' · ')}</div>`:''}</div>`).join('');}
+
+// Reflection questions
+const rday=new Date().getDay();
+document.getElementById('refl-questions').innerHTML=REFL_Q.slice(rday%5,(rday%5)+3).map(q=>`<div class="refl-q">${q}</div>`).join('');
+
+// Numerology day
+const nd=new Date();
+const ndSum=`${nd.getDate()}${nd.getMonth()+1}${nd.getFullYear()}`.split('').reduce((s,d)=>s+parseInt(d),0);
+const ndR=ndSum>9?Math.floor(ndSum/10)+ndSum%10:ndSum;
+const NDM={1:'Начало — начни что-то новое сегодня',2:'Отношения — позвони сыну, напиши близким',3:'Творчество — вырази себя',4:'Труд — фокус на деталях',5:'Перемены — выйди из зоны комфорта',6:'Забота — уделяй внимание близким',7:'Рефлексия — больше тишины и покоя',8:'Сила — день для решений и финансов',9:'Завершение — закончи незаконченное'};
+document.getElementById('num-day').innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div style="font-family:'Lora',serif;font-size:2.5rem;color:var(--sage)">${ndR}</div><div><div style="font-size:0.85rem;font-weight:500">${NDM[ndR]||'Особый день'}</div><div style="font-size:0.72rem;color:var(--muted);margin-top:2px">Число дня · вибрация ${ndR} + твоя 8 = ${((8+ndR-1)%9)+1}</div></div></div>`;
+
+// All affirmations in wisdom
+document.getElementById('all-affs').innerHTML=AFFS.map((a,i)=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:0.82rem;font-family:'Lora',serif;font-style:italic;line-height:1.6;color:${i===S.afIdx%AFFS.length?'var(--sage)':'var(--text)'}">${a}</div>`).join('');
+
+// Header
+document.getElementById('hdr-date').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+
+// Init
+document.getElementById('today-aff').textContent='"'+AFFS[S.afIdx%AFFS.length]+'"';
+renderHabits();
+renderGratitude();
+renderJournal();
+updateScores();
+if(S.mood){const btns=document.querySelectorAll('.mood-btn');if(btns[S.mood-1])btns[S.mood-1].classList.add('sel');}
+
+// ---- TASKS / EISENHOWER ----
+if(!S.tasks) S.tasks=[];
+let selQ = 1;
+
+function selQuad(q, el){
+  selQ = q;
+  document.querySelectorAll('#quad-select .cyc-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function addTask(){
+  const t = document.getElementById('task-inp').value.trim();
+  if(!t) return;
+  S.tasks.push({id: Date.now(), text: t, quad: selQ, done: false, ts: Date.now()});
+  document.getElementById('task-inp').value = '';
+  save(); renderTasks();
+}
+
+function toggleTask(id){
+  const task = S.tasks.find(t=>t.id===id);
+  if(task){ task.done = !task.done; save(); renderTasks(); }
+}
+
+function deleteTask(id){
+  S.tasks = S.tasks.filter(t=>t.id!==id);
+  save(); renderTasks();
+}
+
+function moveTask(id, newQ){
+  const task = S.tasks.find(t=>t.id===id);
+  if(task){ task.quad = newQ; save(); renderTasks(); }
+}
+
+function renderTasks(){
+  const QCOLORS = {1:'#cc3333',2:'#44aa55',3:'#bb9900',4:'#888'};
+  const QLABELS = {1:'Q1',2:'Q2',3:'Q3',4:'Q4'};
+  [1,2,3,4].forEach(q=>{
+    const el = document.getElementById('q'+q+'-list');
+    if(!el) return;
+    const qTasks = S.tasks.filter(t=>t.quad===q);
+    if(!qTasks.length){
+      el.innerHTML='<div style="font-size:0.72rem;color:var(--muted);padding:4px 0;font-style:italic">пусто</div>';
+      return;
+    }
+    el.innerHTML = qTasks.map(t=>`
+      <div style="display:flex;align-items:flex-start;gap:6px;padding:5px 0;border-bottom:1px solid var(--border);">
+        <div onclick="toggleTask(${t.id})" style="width:16px;height:16px;border-radius:50%;border:1.5px solid ${QCOLORS[q]};flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:${t.done?QCOLORS[q]:'transparent'}">
+          ${t.done?'<span style="color:white;font-size:9px;font-weight:700">✓</span>':''}
+        </div>
+        <div style="flex:1;font-size:0.78rem;line-height:1.4;${t.done?'text-decoration:line-through;color:var(--muted)':'color:var(--text)'}">${t.text}</div>
+        <div onclick="deleteTask(${t.id})" style="font-size:0.65rem;color:var(--muted);cursor:pointer;padding:0 2px;flex-shrink:0">✕</div>
+      </div>`).join('');
+  });
+}
+
+renderTasks();
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
